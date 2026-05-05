@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>makanenakk - Sistem Pemesanan Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .category-pill.active {
+            background-color: #f97316;
+            color: white;
+            border-color: #f97316;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- Bagian 1: Selamat Datang & Identifikasi Meja -->
+    <section id="welcome-section" class="min-h-screen flex items-center justify-center p-4 gradient-bg">
+        <div class="max-w-md w-full glass-morphism p-10 rounded-[2.5rem] shadow-2xl text-center border border-white/20">
+            <div class="mb-6 inline-block p-5 bg-orange-500 rounded-3xl text-white shadow-lg shadow-orange-500/30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 3v18"/></svg>
+            </div>
+            <h1 class="text-4xl font-extrabold text-slate-800 mb-2 tracking-tight">makanenakk</h1>
+            <p class="text-slate-500 mb-10 font-medium">Nikmati hidangan terbaik kami langsung di meja Anda.</p>
+            
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="number" id="table-number" placeholder="Nomor Meja" 
+                        class="w-full px-6 py-5 rounded-2xl border-2 border-slate-100 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none text-center text-2xl font-bold transition-all placeholder:text-slate-300">
+                </div>
+                <button onclick="startOrdering()" 
+                    class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-5 rounded-2xl shadow-xl shadow-orange-500/20 transition-all transform hover:scale-[1.02] active:scale-95 text-lg">
+                    Mulai Pesan
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Konten Utama Aplikasi -->
+    <main id="app-content" class="hidden">
+        <!-- Header -->
+        <header class="sticky top-0 z-40 glass-morphism border-b border-slate-200/60 px-6 py-5">
+            <div class="container mx-auto flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 tracking-tighter">makan<span class="text-orange-500">enakk</span></h2>
+                    <p id="display-table" class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-0.5"></p>
+                </div>
+                <button onclick="toggleCart()" class="relative p-3 bg-white shadow-sm border border-slate-100 rounded-2xl hover:bg-slate-50 transition-all active:scale-90">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                    <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-orange-600 text-white text-[10px] font-bold h-5 min-w-5 px-1 flex items-center justify-center rounded-full border-2 border-white hidden">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Menu Konten -->
+        <section class="container mx-auto px-6 py-8">
+            <div class="flex space-x-3 overflow-x-auto pb-8 no-scrollbar">
+                <button onclick="filterCategory('all')" id="cat-all" class="category-pill active whitespace-nowrap px-8 py-3 rounded-2xl border border-slate-200 font-bold transition-all shadow-sm">Semua</button>
+                <button onclick="filterCategory('makanan')" id="cat-makanan" class="category-pill whitespace-nowrap px-8 py-3 rounded-2xl border border-slate-200 font-bold transition-all shadow-sm">Makanan</button>
+                <button onclick="filterCategory('minuman')" id="cat-minuman" class="category-pill whitespace-nowrap px-8 py-3 rounded-2xl border border-slate-200 font-bold transition-all shadow-sm">Minuman</button>
+                <button onclick="filterCategory('snack')" id="cat-snack" class="category-pill whitespace-nowrap px-8 py-3 rounded-2xl border border-slate-200 font-bold transition-all shadow-sm">Snack</button>
+            </div>
+
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Dinamis dari JS -->
+            </div>
+        </section>
+
+        <!-- Keranjang Drawer -->
+        <div id="cart-drawer" class="fixed inset-0 z-50 invisible transition-all duration-300">
+            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onclick="toggleCart()"></div>
+            <div class="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto bg-white rounded-t-[3rem] shadow-2xl h-[88vh] flex flex-col overflow-hidden transition-transform duration-500 translate-y-full" id="drawer-content">
+                <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-3xl font-extrabold text-slate-900">Pesanan Saya</h3>
+                        <p class="text-slate-400 text-sm font-medium">Tinjau item sebelum konfirmasi</p>
+                    </div>
+                    <button onclick="toggleCart()" class="p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+                
+                <div id="cart-items" class="flex-grow overflow-y-auto p-8 space-y-6">
+                    <!-- Item keranjang -->
+                </div>
+
+                <div class="p-8 bg-slate-50/50 border-t border-slate-100 space-y-8">
+                    <div class="space-y-3">
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Pilih Metode Bayar</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="setPayment('cash')" id="btn-cash" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2">
+                                <span class="text-xl">💵</span>
+                                <span class="font-bold text-sm">Tunai</span>
+                            </button>
+                            <button onclick="setPayment('qris')" id="btn-qris" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2">
+                                <span class="text-xl">📱</span>
+                                <span class="font-bold text-sm">QRIS</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end px-2">
+                        <div>
+                            <p class="text-slate-400 text-sm font-bold uppercase tracking-tight">Total Akhir</p>
+                            <span id="total-price" class="text-4xl font-black text-orange-500">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <button onclick="processOrder()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-6 rounded-[2rem] shadow-2xl transition-all active:scale-95 text-lg">
+                        Konfirmasi & Bayar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal QRIS -->
+    <div id="modal-qris" class="fixed inset-0 z-[100] hidden items-center justify-center p-6 bg-slate-900/90 backdrop-blur-lg">
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
+            <h4 class="text-2xl font-black mb-2 text-slate-800">Scan QRIS</h4>
+            <p class="text-slate-400 text-sm font-medium mb-8">makanenakk Digital Payment</p>
+            <div class="bg-white p-4 rounded-3xl border-2 border-slate-100 mb-8 inline-block">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=MAKANENAKK-QR-PAY" alt="[QRIS makanenakk]" class="w-48 h-48 rounded-lg">
+            </div>
+            <button onclick="closeModal('modal-qris')" class="w-full bg-orange-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-orange-500/20">Konfirmasi Pembayaran</button>
+        </div>
+    </div>
+
+    <!-- Modal Sukses -->
+    <div id="modal-success" class="fixed inset-0 z-[100] hidden items-center justify-center p-6 bg-slate-900/90 backdrop-blur-lg">
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 text-5xl shadow-inner">✓</div>
+            <h4 class="text-3xl font-black mb-3 text-slate-900">Mantap!</h4>
+            <p class="text-slate-500 mb-10 font-medium leading-relaxed">Pesanan Anda sudah masuk ke dapur **makanenakk**. Harap tunggu sebentar ya!</p>
+            <button onclick="location.reload()" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl">Pesan Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        const menuData = [
+            { 
+                id: 1, 
+                name: 'Ayam Goreng Tepung', 
+                price: 28000, 
+                category: 'makanan', 
+                img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400&q=80', 
+                desc: 'Ayam goreng tepung renyah dengan bumbu rahasia makanenakk.' 
+            },
+            { id: 2, name: 'Nasi Goreng Spesial', price: 25000, category: 'makanan', img: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=80', desc: 'Nasi goreng dengan telur, sosis, dan rempah pilihan.' },
+            { 
+                id: 3, 
+                name: 'Sate Ayam Madura', 
+                price: 45000, 
+                category: 'makanan', 
+                img: 'https://images.unsplash.com/photo-1644288232801-2b40ff99d54f?q=80&w=327&auto=format&fit=crop', 
+                desc: 'Daging ayam empuk dengan bumbu kacang legit.' 
+            },
+            { id: 4, name: 'Es Teh Manis', price: 6000, category: 'minuman', img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80', desc: 'Teh melati segar kualitas premium.' },
+            { id: 5, name: 'Jus Alpukat', price: 18000, category: 'minuman', img: 'https://images.unsplash.com/photo-1554520735-0ad66a96f34b?w=400&q=80', desc: 'Alpukat mentega dengan krimer coklat.' },
+            { 
+                id: 6, 
+                name: 'Kopi Susu Gula Aren', 
+                price: 22000, 
+                category: 'minuman', 
+                img: 'https://plus.unsplash.com/premium_photo-1677607237294-b041e4b57391?q=80&w=387&auto=format&fit=crop', 
+                desc: 'Kopi susu kekinian dengan gula aren asli.' 
+            },
+            { 
+                id: 9, 
+                name: 'Es Lemon Tea', 
+                price: 12000, 
+                category: 'minuman', 
+                img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&q=80', 
+                desc: 'Kesegaran lemon asli dengan teh dingin.' 
+            },
+            { 
+                id: 10, 
+                name: 'Soda Gembira', 
+                price: 15000, 
+                category: 'minuman', 
+                img: 'https://images.unsplash.com/photo-1560508180-03f285f67ded?w=400&q=80', 
+                desc: 'Susu, sirap merah, dan soda yang ceria.' 
+            },
+            { id: 7, name: 'Gyozaa Krispi', price: 15000, category: 'snack', img: 'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=400&q=80', desc: 'Dumpling jepang dengan isian daging ayam juicy.' },
+            { 
+                id: 8, 
+                name: 'Pisang Goreng Keju', 
+                price: 12000, 
+                category: 'snack', 
+                img: 'https://images.unsplash.com/photo-1628438863282-1f43ed5ab2db?q=80&w=1031&auto=format&fit=crop', 
+                desc: 'Pisang manis dengan taburan keju melimpah.' 
+            },
+            { 
+                id: 11, 
+                name: 'Kentang Goreng', 
+                price: 15000, 
+                category: 'snack', 
+                img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&q=80', 
+                desc: 'Kentang potong panjang yang digoreng garing.' 
+            }
+        ];
+
+        let cart = [];
+        let tableNumber = "";
+        let paymentMethod = "cash";
+        let currentFilter = "all";
+
+        function startOrdering() {
+            const num = document.getElementById('table-number').value;
+            if (!num) return;
+            tableNumber = num;
+            document.getElementById('display-table').innerText = `Meja: #${num}`;
+            document.getElementById('welcome-section').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            setPayment('cash');
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = "";
+            const filtered = currentFilter === "all" ? menuData : menuData.filter(m => m.category === currentFilter);
+            
+            filtered.forEach(item => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:translate-y-[-4px] group">
+                        <div class="relative overflow-hidden h-56">
+                            <img src="${item.img}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+                            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-2xl text-orange-600 font-extrabold text-sm shadow-sm">
+                                Rp ${item.price.toLocaleString()}
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="font-bold text-xl text-slate-800 mb-2">${item.name}</h4>
+                            <p class="text-slate-400 text-sm mb-6 line-clamp-2 font-medium">${item.desc}</p>
+                            <button onclick="addToCart(${item.id})" class="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-orange-500 transition-all active:scale-95 shadow-lg shadow-slate-200">
+                                Tambah Pesanan
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterCategory(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.category-pill').forEach(el => el.classList.remove('active'));
+            document.getElementById(`cat-${cat}`).classList.add('active');
+            renderMenu();
+        }
+
+        function addToCart(id) {
+            const item = menuData.find(m => m.id === id);
+            const inCart = cart.find(c => c.id === id);
+            if (inCart) inCart.qty++;
+            else cart.push({...item, qty: 1});
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            if (totalItems > 0) {
+                badge.innerText = totalItems;
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+
+            const container = document.getElementById('cart-items');
+            container.innerHTML = "";
+            let total = 0;
+            cart.forEach(item => {
+                total += (item.price * item.qty);
+                container.innerHTML += `
+                    <div class="flex items-center space-x-5 bg-white p-5 rounded-3xl border border-slate-100 shadow-sm">
+                        <img src="${item.img}" class="w-20 h-20 rounded-2xl object-cover shadow-sm">
+                        <div class="flex-grow">
+                            <h5 class="font-bold text-slate-800 text-lg">${item.name}</h5>
+                            <p class="text-sm font-bold text-orange-500 mt-0.5">Rp ${(item.price * item.qty).toLocaleString()}</p>
+                        </div>
+                        <div class="flex items-center space-x-4 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-100">
+                            <button onclick="updateQty(${item.id}, -1)" class="text-slate-400 font-bold hover:text-slate-600 transition-colors w-6">-</button>
+                            <span class="font-black text-slate-800">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="text-slate-800 font-bold hover:text-orange-500 transition-colors w-6">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-20">
+                        <div class="text-6xl mb-4">🛒</div>
+                        <p class="text-slate-400 font-bold text-lg">Wah, keranjang masih kosong!</p>
+                        <p class="text-slate-300 text-sm mt-1">Ayo pilih menu enak kami.</p>
+                    </div>`;
+            }
+            document.getElementById('total-price').innerText = `Rp ${total.toLocaleString()}`;
+        }
+
+        function updateQty(id, change) {
+            const item = cart.find(c => c.id === id);
+            if (item) {
+                item.qty += change;
+                if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+            }
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const content = document.getElementById('drawer-content');
+            if (drawer.classList.contains('invisible')) {
+                drawer.classList.remove('invisible');
+                setTimeout(() => content.classList.remove('translate-y-full'), 10);
+            } else {
+                content.classList.add('translate-y-full');
+                setTimeout(() => drawer.classList.add('invisible'), 500);
+            }
+        }
+
+        function setPayment(method) {
+            paymentMethod = method;
+            const cashBtn = document.getElementById('btn-cash');
+            const qrisBtn = document.getElementById('btn-qris');
+            
+            if (method === 'cash') {
+                cashBtn.className = "flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-orange-500 bg-orange-50 text-orange-600 font-bold shadow-sm";
+                qrisBtn.className = "flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 bg-white text-slate-400 font-bold hover:border-slate-200";
+            } else {
+                qrisBtn.className = "flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-orange-500 bg-orange-50 text-orange-600 font-bold shadow-sm";
+                cashBtn.className = "flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 bg-white text-slate-400 font-bold hover:border-slate-200";
+            }
+        }
+
+        function processOrder() {
+            if (cart.length === 0) return;
+            if (paymentMethod === 'qris') {
+                document.getElementById('modal-qris').classList.remove('hidden');
+                document.getElementById('modal-qris').classList.add('flex');
+            } else {
+                showSuccess();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+            if (id === 'modal-qris') showSuccess();
+        }
+
+        function showSuccess() {
+            document.getElementById('modal-success').classList.remove('hidden');
+            document.getElementById('modal-success').classList.add('flex');
+            toggleCart();
+        }
+    </script>
+</body>
+</html>
